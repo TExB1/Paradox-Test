@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>The Ex-Believer Paradox Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --ink:#14142b; --blue:#2545e8; --blue-d:#16297f; --yellow:#ffd23f;
+    --paper:#fff7e0; --yes:#0a9d58; --yes-d:#07703e; --no:#e8382f; --no-d:#b01f18;
+    --card:#ffffff; --maroon:#3d0a14; --maroon-2:#5c1220; --gold:#e8b93e; --gold-soft:#f5d67b;
+  }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--yellow);
+    background-image:radial-gradient(rgba(20,20,43,.14) 1.6px, transparent 1.7px);
+    background-size:22px 22px;
+    color:var(--ink);
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{ max-width:640px; margin:0 auto; padding:20px 18px 44px; }
+  .screen{ display:none; }
+  .screen.active{ display:block; animation:pop .38s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes pop{ from{ opacity:0; transform:translateY(16px) scale(.985);} to{ opacity:1; transform:none;} }
+  @media (prefers-reduced-motion: reduce){ .screen.active{ animation:none; } .stamp{ animation:none !important; } }
+
+  /* ---------- start ---------- */
+  .kicker{ margin:34px 0 0; font-weight:900; letter-spacing:.22em; font-size:13px; color:var(--blue-d); text-transform:uppercase; }
+  h1.title{
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-weight:900; color:var(--ink);
+    font-size:clamp(44px,11vw,68px); line-height:1.12; margin:6px 0 4px; letter-spacing:-.015em;
+  }
+  .subtitle{ font-size:clamp(20px,5.4vw,26px); font-weight:800; margin:14px 0 0; }
+  .promise{
+    margin:26px 0 0; background:var(--ink); color:#fff; border-radius:20px;
+    padding:24px 24px 20px; box-shadow:7px 7px 0 var(--blue); transform:rotate(-1deg);
+  }
+  .promise .q{ font-size:clamp(24px,6.4vw,32px); font-weight:900; line-height:1.2; margin:0; }
+  .promise .ref{ margin:12px 0 0; color:var(--yellow); font-weight:800; letter-spacing:.12em; font-size:14px; text-transform:uppercase; }
+  .how{ margin:24px 2px 0; font-size:18px; font-weight:700; line-height:1.45; }
+  .how b{ background:#fff; padding:1px 8px; border-radius:6px; box-shadow:2px 2px 0 var(--ink); white-space:nowrap; }
+  .big-btn{
+    display:block; width:100%; margin:28px 0 0; border:3px solid var(--ink); cursor:pointer;
+    background:var(--blue); color:#fff; font-family:inherit; font-weight:900;
+    font-size:24px; letter-spacing:.04em; padding:20px; border-radius:18px;
+    box-shadow:0 7px 0 var(--ink); transition:transform .08s, box-shadow .08s;
+    min-height:64px;
+  }
+  .big-btn:active{ transform:translateY(5px); box-shadow:0 2px 0 var(--ink); }
+  .big-btn:focus-visible, .ans:focus-visible, .ghost:focus-visible{ outline:4px solid var(--ink); outline-offset:3px; }
+  .fineprint{ text-align:center; margin:16px 0 0; font-weight:700; font-size:15px; color:rgba(20,20,43,.75); }
+
+  /* ---------- question ---------- */
+  .trail{ display:flex; flex-wrap:wrap; gap:8px; margin:26px 0 0; min-height:34px; }
+  .chip{
+    background:#fff; border:2.5px solid var(--ink); border-radius:999px; padding:5px 13px;
+    font-weight:900; font-size:14px; box-shadow:2.5px 2.5px 0 var(--ink);
+  }
+  .chip .y{ color:var(--yes-d); } .chip .n{ color:var(--no-d); } .chip .c{ color:var(--blue); }
+  .qcard{
+    margin:16px 0 0; background:var(--card); border:3px solid var(--ink); border-radius:24px;
+    padding:30px 26px 28px; box-shadow:8px 8px 0 var(--ink);
+  }
+  .qnum{
+    display:inline-block; background:var(--yellow); border:2.5px solid var(--ink); border-radius:999px;
+    font-weight:900; font-size:14px; letter-spacing:.14em; padding:5px 14px; text-transform:uppercase;
+  }
+  .qtext{ font-size:clamp(30px,8vw,42px); font-weight:900; line-height:1.18; margin:18px 0 0; }
+  .answers{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:22px 0 0; }
+  .answers.stack{ grid-template-columns:1fr; }
+  .ans{
+    border:3px solid var(--ink); cursor:pointer; font-family:inherit; color:#fff;
+    font-weight:900; font-size:30px; letter-spacing:.05em; padding:24px 10px; border-radius:18px;
+    box-shadow:0 7px 0 var(--ink); transition:transform .08s, box-shadow .08s; min-height:84px;
+  }
+  .ans:active{ transform:translateY(5px); box-shadow:0 2px 0 var(--ink); }
+  .ans.yes{ background:var(--yes); }
+  .ans.no{ background:var(--no); }
+  .ans.choice{ background:var(--blue); font-size:26px; padding:22px 14px; }
+  .ans.choice.alt{ background:#7b2ff2; }
+  .rowbtns{ display:flex; justify-content:space-between; gap:12px; margin:22px 0 0; }
+  .ghost{
+    background:transparent; border:none; cursor:pointer; font-family:inherit;
+    font-weight:900; font-size:16px; color:var(--ink); padding:12px 14px; min-height:48px;
+    text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:2.5px;
+  }
+
+  /* ---------- verdict ---------- */
+  .stamp{
+    display:inline-block; margin:30px 0 0; transform:rotate(-4deg);
+    border:4px solid var(--no); color:var(--no); border-radius:10px; padding:6px 18px;
+    font-family:"Archivo Black","Archivo",sans-serif; font-size:26px; letter-spacing:.18em;
+    background:rgba(255,255,255,.65);
+    animation:stampin .45s cubic-bezier(.2,2.2,.4,1) both .1s;
+  }
+  @keyframes stampin{ from{ opacity:0; transform:rotate(-14deg) scale(2.1);} to{ opacity:1; transform:rotate(-4deg) scale(1);} }
+  .verdict-text{
+    margin:20px 0 0; background:var(--ink); color:#fff; border-radius:22px; padding:28px 26px;
+    box-shadow:8px 8px 0 var(--no);
+    font-size:clamp(26px,7vw,36px); font-weight:900; line-height:1.28;
+  }
+  .verdict-text .cannot{ color:var(--yellow); }
+  .diagram-head{ margin:34px 0 0; font-weight:900; font-size:20px; }
+  .diagram-sub{ margin:6px 0 0; font-weight:700; font-size:16px; color:rgba(20,20,43,.78); line-height:1.45; }
+  .diagram-sub .hl{ background:var(--blue); color:#fff; padding:0 7px; border-radius:5px; font-weight:900; }
+  .diagram{
+    margin:16px 0 0; background:var(--paper); border:3px solid var(--ink); border-radius:22px;
+    box-shadow:8px 8px 0 var(--ink); overflow:hidden;
+  }
+  .diagram svg{ display:block; width:100%; height:auto; }
+  .dl-btn{ background:var(--no); }
+  .again-btn{ background:#fff; color:var(--ink); margin-top:16px; }
+  .dl-note{ text-align:center; margin:14px 0 0; font-weight:700; font-size:15px; color:rgba(20,20,43,.75); min-height:22px; }
+  /* ---------- home ---------- */
+  .hero-kicker{ margin:18px 0 0; font-weight:900; letter-spacing:.22em; font-size:14px; color:var(--blue-d); text-transform:uppercase; }
+  h1.site-title{
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-weight:900;
+    font-size:clamp(44px,11vw,68px); line-height:1.12; margin:10px 0 0; letter-spacing:-.015em;
+    color:var(--ink);
+  }
+  .tagline{
+    display:inline-block; margin:22px 0 0; background:var(--ink); color:var(--yellow);
+    font-size:clamp(19px,5vw,24px); font-weight:900; padding:10px 18px; border-radius:12px;
+    transform:rotate(-1deg); box-shadow:5px 5px 0 var(--blue);
+  }
+  .hero-how{ margin:22px 2px 0; font-size:18px; font-weight:700; line-height:1.5; }
+  .hero-how b{ background:#fff; padding:1px 8px; border-radius:6px; box-shadow:2px 2px 0 var(--ink); white-space:nowrap; }
+  .section-head{ margin:44px 0 0; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .section-head h2{
+    font-family:"Archivo Black","Archivo",sans-serif; font-size:clamp(28px,7.5vw,38px);
+    margin:0; line-height:1.05; text-shadow:3px 3px 0 #fff;
+  }
+  .section-head .note{ font-weight:800; font-size:16px; color:rgba(20,20,43,.75); }
+  .topic-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:20px 0 0; }
+  @media (max-width:430px){ .topic-grid{ grid-template-columns:1fr; } }
+  .topic-card{
+    text-align:left; font-family:inherit; cursor:pointer; background:#fff; color:var(--ink);
+    border:3px solid var(--ink); border-radius:20px; padding:20px 18px 18px;
+    box-shadow:6px 6px 0 var(--ink); min-height:132px; display:flex; flex-direction:column; gap:8px;
+    transition:transform .08s, box-shadow .08s; width:100%;
+  }
+  .topic-card:active{ transform:translate(3px,3px); box-shadow:3px 3px 0 var(--ink); }
+  .topic-card:focus-visible, .book-btn:focus-visible, .modal-btn:focus-visible, .modal-close:focus-visible, footer a:focus-visible{ outline:4px solid var(--ink); outline-offset:3px; }
+  .topic-card .badge{
+    align-self:flex-start; background:var(--yes); color:#fff; font-weight:900; font-size:12px;
+    letter-spacing:.14em; padding:4px 11px; border-radius:999px; border:2px solid var(--ink); text-transform:uppercase;
+  }
+  .topic-card.soon{ cursor:default; background:rgba(255,255,255,.55); box-shadow:6px 6px 0 rgba(20,20,43,.45); }
+  .topic-card.soon:active{ transform:none; }
+  .topic-card.soon .badge{ background:#fff; color:rgba(20,20,43,.65); }
+  .topic-card .tname{ font-size:24px; font-weight:900; line-height:1.15; }
+  .topic-card.soon .tname{ color:rgba(20,20,43,.6); }
+  .topic-card .tgo{ margin-top:auto; font-weight:900; font-size:16px; color:var(--blue); }
+  .topic-card.soon .tgo{ color:rgba(20,20,43,.55); }
+
+  /* ---------- premium ---------- */
+  .premium{
+    margin:48px -18px 0; padding:34px 18px 38px; background:var(--maroon);
+    background-image:radial-gradient(rgba(232,185,62,.16) 1.6px, transparent 1.7px);
+    background-size:22px 22px; color:#fff;
+    border-top:4px solid var(--gold); border-bottom:4px solid var(--gold);
+  }
+  .premium .section-head{ margin-top:0; }
+  .premium .section-head h2{ color:var(--gold); text-shadow:none; }
+  .premium .section-head .note{ color:rgba(255,255,255,.8); }
+  .premium .topic-card{
+    background:var(--maroon-2); color:#fff; border-color:var(--gold);
+    box-shadow:6px 6px 0 rgba(0,0,0,.55);
+  }
+  .premium .topic-card .badge{ background:var(--gold); color:var(--maroon); border-color:var(--gold); }
+  .premium .topic-card .tease{ font-size:17px; font-weight:700; line-height:1.4; color:rgba(255,255,255,.88); font-style:italic; }
+  .premium .topic-card .tgo{ color:var(--gold-soft); }
+  .lock{ font-size:15px; }
+  .unlock-panel{
+    margin:22px 0 0; background:rgba(0,0,0,.28); border:3px solid var(--gold);
+    border-radius:20px; padding:22px 20px 20px;
+  }
+  .unlock-head{ margin:0; font-size:24px; font-weight:900; color:var(--gold); line-height:1.25; }
+  .unlock-sub{ margin:8px 0 0; font-size:17px; font-weight:700; line-height:1.45; color:rgba(255,255,255,.9); }
+  .unlock-buy{
+    display:block; text-align:center; text-decoration:none; margin:18px 0 0;
+    background:var(--gold); color:var(--maroon); font-weight:900; font-size:19px;
+    padding:16px 14px; min-height:58px; border-radius:16px; border:3px solid var(--gold);
+    box-shadow:0 5px 0 rgba(0,0,0,.6);
+  }
+  .unlock-buy:active{ transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.6); }
+  .code-form{ display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 0; }
+  .code-form label{ flex:1 1 100%; font-weight:900; font-size:15px; letter-spacing:.08em; text-transform:uppercase; color:var(--gold-soft); }
+  .code-input{
+    flex:1 1 180px; min-height:56px; border-radius:14px; border:3px solid var(--gold);
+    background:#fff; color:var(--ink); font-family:inherit; font-weight:900; font-size:18px;
+    letter-spacing:.12em; text-transform:uppercase; padding:12px 14px; min-width:0;
+  }
+  .code-btn{
+    flex:0 1 auto; min-height:56px; cursor:pointer; font-family:inherit; font-weight:900;
+    font-size:18px; padding:12px 22px; border-radius:14px; border:3px solid var(--gold);
+    background:var(--maroon-2); color:var(--gold); box-shadow:0 5px 0 rgba(0,0,0,.6);
+  }
+  .code-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.6); }
+  .code-error{ margin:12px 0 0; font-weight:800; font-size:16px; line-height:1.4; color:#ffb3ab; min-height:22px; }
+  .code-error:empty{ min-height:0; margin:0; }
+  .premium-modal .code-form{ margin-top:20px; }
+  .group-list{ display:flex; flex-direction:column; gap:14px; margin:22px 0 0; }
+  .group-box{
+    background:rgba(0,0,0,.22); border:3px solid var(--gold); border-radius:20px;
+    box-shadow:6px 6px 0 rgba(0,0,0,.55); overflow:hidden;
+  }
+  .group-head{
+    display:flex; align-items:center; gap:14px; width:100%; text-align:left; cursor:pointer;
+    background:transparent; border:none; color:#fff; font-family:inherit;
+    padding:18px; min-height:76px;
+  }
+  .group-head:focus-visible, .unlock-buy:focus-visible, .code-btn:focus-visible, .code-input:focus-visible{ outline:4px solid var(--gold); outline-offset:3px; }
+  .group-icon{
+    flex:0 0 auto; width:52px; height:52px; border-radius:999px; background:var(--gold);
+    color:var(--maroon); display:flex; align-items:center; justify-content:center;
+    border:3px solid rgba(0,0,0,.35);
+  }
+  .group-icon svg{ width:28px; height:28px; }
+  .group-meta{ flex:1 1 auto; min-width:0; }
+  .group-name{ display:block; font-size:23px; font-weight:900; line-height:1.2; }
+  .group-count{ display:block; margin-top:3px; font-size:15px; font-weight:800; color:var(--gold-soft); }
+  .group-chev{ flex:0 0 auto; font-size:26px; font-weight:900; color:var(--gold); transition:transform .18s; }
+  .group-box.open .group-chev{ transform:rotate(180deg); }
+  @media (prefers-reduced-motion: reduce){ .group-chev{ transition:none; } }
+  .group-panel{ display:none; padding:2px 14px 16px; }
+  .group-box.open .group-panel{ display:block; }
+  .group-panel .topic-grid{ margin-top:6px; }
+
+  /* ---------- books ---------- */
+  .book-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:20px 0 0; }
+  @media (max-width:430px){ .book-grid{ grid-template-columns:1fr; } }
+  .book-card{
+    background:#fff; border:3px solid var(--ink); border-radius:20px; padding:20px 18px 18px;
+    box-shadow:6px 6px 0 var(--ink); display:flex; flex-direction:column; gap:14px;
+  }
+  .book-card .bname{ font-size:21px; font-weight:900; line-height:1.25; }
+  .book-btn{
+    margin-top:auto; display:block; text-align:center; text-decoration:none;
+    background:var(--blue); color:#fff; font-weight:900; font-size:17px;
+    padding:14px 12px; border-radius:14px; border:3px solid var(--ink);
+    box-shadow:0 5px 0 var(--ink); min-height:52px;
+  }
+  .book-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 var(--ink); }
+
+  /* ---------- modals ---------- */
+  .modal-backdrop{
+    display:none; position:fixed; inset:0; z-index:50; background:rgba(20,20,43,.72);
+    padding:18px; overflow-y:auto;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .modal-backdrop.open{ display:flex; align-items:center; justify-content:center; }
+  .modal{
+    position:relative; width:100%; max-width:480px; background:var(--paper); color:var(--ink);
+    border:3px solid var(--ink); border-radius:24px; box-shadow:8px 8px 0 var(--ink);
+    padding:30px 24px 26px; animation:pop .32s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  @media (prefers-reduced-motion: reduce){ .modal{ animation:none; } }
+  .modal.premium-modal{ background:var(--maroon); color:#fff; border-color:var(--gold); box-shadow:8px 8px 0 rgba(0,0,0,.6); }
+  .modal-close{
+    position:absolute; top:12px; right:12px; width:48px; height:48px; border-radius:999px;
+    border:3px solid var(--ink); background:#fff; color:var(--ink); cursor:pointer;
+    font-family:inherit; font-weight:900; font-size:20px; line-height:1;
+  }
+  .premium-modal .modal-close{ border-color:var(--gold); background:var(--maroon-2); color:var(--gold); }
+  .modal h2{ margin:0 52px 0 0; font-size:clamp(26px,7vw,32px); font-weight:900; line-height:1.2; }
+  .modal .modal-sub{ margin:12px 0 0; font-size:18px; font-weight:700; line-height:1.5; }
+  .premium-modal .modal-sub{ color:rgba(255,255,255,.88); }
+  .modal .modal-tease{ margin:16px 0 0; font-size:20px; font-weight:900; font-style:italic; color:var(--gold-soft); }
+  .modal-btns{ display:flex; flex-direction:column; gap:12px; margin:24px 0 0; }
+  .modal-btn{
+    display:block; width:100%; text-align:center; text-decoration:none; cursor:pointer;
+    font-family:inherit; font-weight:900; font-size:19px; padding:16px 14px; min-height:58px;
+    border-radius:16px; border:3px solid var(--ink); box-shadow:0 5px 0 var(--ink);
+    background:#fff; color:var(--ink);
+  }
+  .modal-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 var(--ink); }
+  .modal-btn.primary{ background:var(--blue); color:#fff; }
+  .modal-btn.dark{ background:var(--ink); color:#fff; }
+  .modal-btn.gold{ background:var(--gold); color:var(--maroon); border-color:var(--gold); box-shadow:0 5px 0 rgba(0,0,0,.6); }
+  .done-btn{ background:var(--yes); margin-top:16px; }
+  #picture-backdrop.open{ align-items:flex-start; }
+  .picture-modal{ margin:auto 0; }
+  .dl-img{
+    display:block; width:100%; height:auto; margin:18px 0 0;
+    border:3px solid var(--ink); border-radius:14px; background:var(--paper);
+    -webkit-touch-callout:default; user-select:auto;
+  }
+  .dl-hint{ margin:14px 0 0; font-size:16px; font-weight:800; line-height:1.45; text-align:center; }
+  .topics-btn{ background:#fff; color:var(--ink); margin-top:16px; }
+
+  footer{ margin:48px 0 0; text-align:center; }
+  footer .flinks{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px 22px; }
+  footer a{
+    color:var(--ink); font-weight:900; font-size:17px; padding:10px 4px; min-height:44px;
+    text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:2.5px;
+  }
+  footer .fname{ margin:18px 0 0; font-weight:900; letter-spacing:.16em; font-size:13px; text-transform:uppercase; color:rgba(20,20,43,.7); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HOME -->
+  <section class="screen active" id="screen-home" aria-label="Home">
+    <p class="hero-kicker">Answer honestly</p>
+    <h1 class="site-title">The Ex-Believer Paradox Test</h1>
+    <p><span class="tagline">Every road ends the same.</span></p>
+    <p class="hero-how">Pick a topic. Answer <b>YES</b> or <b>NO</b>. Every answer leads to the next question &mdash; and every road ends in a verdict you cannot argue your way out of.</p>
+
+    <div class="section-head">
+      <h2>FREE TOPICS</h2>
+      <span class="note">All four free. Tap and play.</span>
+    </div>
+    <div class="topic-grid">
+      <button class="topic-card" type="button" data-topic="prayer">
+        <span class="badge">Free</span>
+        <span class="tname">Prayer</span>
+        <span class="tgo">Play now &rarr;</span>
+      </button>
+      <button class="topic-card" type="button" data-topic="holy">
+        <span class="badge">Free</span>
+        <span class="tname">Holy Spirit</span>
+        <span class="tgo">Play now &rarr;</span>
+      </button>
+      <button class="topic-card" type="button" data-topic="messiah">
+        <span class="badge">Free</span>
+        <span class="tname">Jesus the Messiah</span>
+        <span class="tgo">Play now &rarr;</span>
+      </button>
+      <button class="topic-card" type="button" data-topic="angels">
+        <span class="badge">Free</span>
+        <span class="tname">Angels and Demons</span>
+        <span class="tgo">Play now &rarr;</span>
+      </button>
+    </div>
+
+    <div class="premium" id="premium">
+      <div class="section-head">
+        <h2>PREMIUM TOPICS</h2>
+        <span class="note">30 topics in 5 groups. Tap a group to open it.</span>
+      </div>
+      <div class="unlock-panel" id="unlock-panel">
+        <p class="unlock-head" id="unlock-head">Unlock all 30 premium topics</p>
+        <p class="unlock-sub" id="unlock-sub">One code unlocks them all. It works while the site is live.</p>
+        <a class="unlock-buy" id="unlock-buy" href="https://buymeacoffee.com/theexbeliever/e/609711" target="_blank" rel="noopener">&#128274; Unlock all premium topics</a>
+        <form class="code-form" id="code-form">
+          <label for="code-input">Already have your code?</label>
+          <input class="code-input" id="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code">
+          <button class="code-btn" type="submit">Unlock</button>
+        </form>
+        <p class="code-error" id="code-error" role="alert"></p>
+      </div>
+      <div class="group-list" id="premium-groups"></div>
+    </div>
+
+    <div class="section-head" id="books">
+      <h2>MY BOOKS</h2>
+      <span class="note">The full case, in print.</span>
+    </div>
+    <div class="book-grid" id="book-grid"></div>
+  </section>
+
+  <!-- START -->
+  <section class="screen" id="screen-start" aria-label="Prayer">
+    <button class="ghost" id="start-home-btn" type="button">&larr; All topics</button>
+    <p class="kicker" id="start-kicker">Free topic</p>
+    <h1 class="title" id="start-title">PRAYER</h1>
+    <p class="subtitle" id="start-subtitle">Does it work? Answer honestly.</p>
+
+    <div class="promise">
+      <p class="q" id="promise-q">&ldquo;Ask, and it shall be given you.&rdquo;</p>
+      <p class="ref" id="promise-ref">Matthew 7:7</p>
+    </div>
+
+    <p class="how" id="start-how">That is the promise. Now test it. A few questions, <b>YES</b> or <b>NO</b> &mdash; every answer leads to the next question, and every road ends in a verdict.</p>
+
+    <button class="big-btn" id="start-btn" type="button">START THE TEST &rarr;</button>
+    <p class="fineprint" id="start-fineprint">Five questions at most. No way out but through.</p>
+  </section>
+
+  <!-- QUESTION -->
+  <section class="screen" id="screen-q" aria-label="Question">
+    <div class="trail" id="trail" aria-label="Your answers so far"></div>
+    <div class="qcard">
+      <span class="qnum" id="qnum">Question 1</span>
+      <p class="qtext" id="qtext" tabindex="-1"></p>
+    </div>
+    <div class="answers" id="answers"></div>
+    <div class="rowbtns">
+      <button class="ghost" id="back-btn" type="button">&larr; Back</button>
+      <button class="ghost" id="restart-btn" type="button">Start over</button>
+    </div>
+  </section>
+
+  <!-- VERDICT -->
+  <section class="screen" id="screen-verdict" aria-label="Verdict">
+    <div><span class="stamp">VERDICT</span></div>
+    <p class="verdict-text" id="verdict-text" tabindex="-1"></p>
+
+    <p class="diagram-head">The whole trap, on one page.</p>
+    <p class="diagram-sub">Every question, every road. <span class="hl">Your road</span> is lit up &mdash; that is how you got here.</p>
+    <div class="diagram" id="diagram" role="img" aria-label="Diagram of the full paradox: every question branching to its verdicts, with your own answer path highlighted."></div>
+
+    <button class="big-btn dl-btn" id="download-btn" type="button">&#11015; DOWNLOAD PICTURE</button>
+    <p class="dl-note" id="dl-note">Save it. Post it. Let them find their own road.</p>
+    <button class="big-btn again-btn" id="again-btn" type="button">&#8635; PLAY AGAIN</button>
+    <button class="big-btn topics-btn" id="verdict-topics-btn" type="button">ALL TOPICS</button>
+    <button class="big-btn done-btn" id="done-btn" type="button">DONE &#10003;</button>
+  </section>
+
+  <footer>
+    <nav class="flinks" aria-label="More from The Ex-Believer">
+      <a href="https://www.buymeacoffee.com/theexbeliever/extras" target="_blank" rel="noopener">Books</a>
+      <a href="https://www.buymeacoffee.com/theexbeliever" target="_blank" rel="noopener">Support</a>
+      <a href="https://x.com/TheExBeliever" target="_blank" rel="noopener">Follow on X</a>
+      <a href="https://x.com/TheExBeliever/creator-subscriptions/subscribe" target="_blank" rel="noopener">Subscribe on X</a>
+      <a href="https://texb1.github.io/Whack-a-god/" target="_blank" rel="noopener">Play Whack-a-God</a>
+    </nav>
+    <p class="fname">The Ex-Believer</p>
+  </footer>
+</div>
+
+<!-- LOCKED PREMIUM PANEL -->
+<div class="modal-backdrop" id="locked-backdrop">
+  <div class="modal premium-modal" role="dialog" aria-modal="true" aria-labelledby="locked-title">
+    <button class="modal-close" id="locked-close" type="button" aria-label="Close">&times;</button>
+    <h2 id="locked-title">Premium topic</h2>
+    <p class="modal-tease" id="locked-tease"></p>
+    <p class="modal-sub">That is only the first question. One code unlocks all 30 premium topics, and it works while the site is live.</p>
+    <div class="modal-btns">
+      <a class="modal-btn gold" href="https://buymeacoffee.com/theexbeliever/e/609711" target="_blank" rel="noopener">&#128274; Unlock all premium topics</a>
+    </div>
+    <form class="code-form" id="locked-code-form">
+      <label for="locked-code-input">Already have your code?</label>
+      <input class="code-input" id="locked-code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code">
+      <button class="code-btn" type="submit">Unlock</button>
+    </form>
+    <p class="code-error" id="locked-code-error" role="alert"></p>
+    <div class="modal-btns">
+      <button class="modal-btn" id="locked-back" type="button">Back to topics</button>
+    </div>
+  </div>
+</div>
+
+<!-- PICTURE POP-UP: the real PNG, so it can actually be saved.
+     A hidden auto-download is blocked inside app frames and on many
+     phones, so show the picture itself with a real save link. -->
+<div class="modal-backdrop" id="picture-backdrop">
+  <div class="modal picture-modal" role="dialog" aria-modal="true" aria-labelledby="picture-title">
+    <button class="modal-close" id="picture-close" type="button" aria-label="Close">&times;</button>
+    <h2 id="picture-title">Your picture is ready</h2>
+    <p class="modal-sub">Tap SAVE PICTURE below. If nothing downloads, press and hold the picture, then tap Save Image.</p>
+    <div class="modal-btns">
+      <a class="modal-btn primary" id="dl-save-btn" href="#" download="paradox-the-ex-believer.png">&#11015; SAVE PICTURE</a>
+      <button class="modal-btn dark" id="dl-share-btn" type="button" style="display:none">SAVE TO PHOTOS / SHARE</button>
+    </div>
+    <img class="dl-img" id="dl-img" alt="Your paradox diagram picture, with your answer road highlighted.">
+    <div class="modal-btns">
+      <button class="modal-btn" id="picture-done" type="button">Close</button>
+    </div>
+    <p class="dl-hint">Save it. Post it. Let them find their own road.</p>
+  </div>
+</div>
+
+<!-- SUPPORT POP-UP (after verdict only) -->
+<div class="modal-backdrop" id="support-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="support-title">
+    <button class="modal-close" id="support-close" type="button" aria-label="Close">&times;</button>
+    <h2 id="support-title">Enjoyed the test? Support The Ex-Believer.</h2>
+    <p class="modal-sub">Every coffee, follow and subscription keeps the questions coming.</p>
+    <div class="modal-btns">
+      <a class="modal-btn primary" href="https://www.buymeacoffee.com/theexbeliever" target="_blank" rel="noopener">&#9749; Buy me a coffee</a>
+      <a class="modal-btn dark" href="https://x.com/TheExBeliever" target="_blank" rel="noopener">Follow on X</a>
+      <a class="modal-btn dark" href="https://x.com/TheExBeliever/creator-subscriptions/subscribe" target="_blank" rel="noopener">Subscribe on X</a>
+      <button class="modal-btn" id="support-books" type="button">See my books</button>
+      <button class="modal-btn" id="support-play" type="button">Play another topic</button>
+      <a class="modal-btn" href="https://texb1.github.io/Whack-a-god/" target="_blank" rel="noopener">Play Whack-a-God</a>
+      <a class="modal-btn" href="https://buymeacoffee.com/theexbeliever/e/609711" target="_blank" rel="noopener">&#128274; Unlock all 30 premium topics</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- the four free topics ----------------
+     layout: node -> [column, row] on the diagram (0 = left, 1 = right).
+     edges:  "from-to" -> how the arrow is drawn.
+       right  = straight across the gutter, same row
+       down   = straight down, same column (dx shifts it off centre)
+       gutter = out one side, down a lane in the middle gutter, into the target
+                (labelGap = the row gap the answer pill sits in) */
+  var TOPICS = {
+    prayer:{
+      name:"Prayer", title:"PRAYER", subtitle:"Does it work? Answer honestly.",
+      quote:"Ask, and it shall be given you.", ref:"Matthew 7:7",
+      file:"prayer-paradox-the-ex-believer.png",
+      questions:{
+        q1:{n:1,text:"Does God answer prayer?",options:[
+          {label:"YES",cls:"yes",next:"q2"},{label:"NO",cls:"no",next:"v1"}]},
+        q2:{n:2,text:"Does he answer every prayer?",options:[
+          {label:"YES",cls:"yes",next:"q3"},{label:"NO",cls:"no",next:"q4"}]},
+        q3:{n:3,text:"Two people pray for opposite results. Can both get a yes?",options:[
+          {label:"YES",cls:"yes",next:"v2"},{label:"NO",cls:"no",next:"q4"}]},
+        q4:{n:4,text:"When he says no, is it because he cannot help, or because he will not?",options:[
+          {label:"He cannot",cls:"choice",next:"v3"},{label:"He will not",cls:"choice alt",next:"q5"}]},
+        q5:{n:5,text:"Parents pray for a dying baby and the baby dies. Was that his choice?",options:[
+          {label:"YES",cls:"yes",next:"v4"},{label:"NO",cls:"no",next:"v5"}]}
+      },
+      verdicts:{
+        v1:"Then prayer changes nothing. Prayer is talking to yourself and calling it a conversation.",
+        v2:"Then one of them still loses. A yes that cannot happen is not an answer. Every prayer cannot be answered. The claim fails on its own words.",
+        v3:"Then he is not almighty. A god who cannot answer is not all powerful.",
+        v4:"He could help, he was asked, and he said no. That is not love.",
+        v5:"Then something stopped him. A god who can be stopped is not almighty."
+      },
+      layout:{q1:[0,0],v1:[1,0],q2:[0,1],q3:[1,1],q4:[0,2],v2:[1,2],q5:[0,3],v3:[1,3],v4:[0,4],v5:[1,4]},
+      edges:{
+        "q1-v1":{route:"right"}, "q1-q2":{route:"down"},
+        "q2-q3":{route:"right"}, "q2-q4":{route:"down",dx:-55},
+        "q3-v2":{route:"down"},
+        "q3-q4":{route:"gutter",lane:398,fromSide:"L",toSide:"R",dyFrom:32,dyTo:-28,labelGap:1},
+        "q4-v3":{route:"gutter",lane:364,fromSide:"R",toSide:"L",dyFrom:32,labelGap:2},
+        "q4-q5":{route:"down"},
+        "q5-v4":{route:"down",dx:-40},
+        "q5-v5":{route:"gutter",lane:384,fromSide:"R",toSide:"L",labelGap:3}
+      }
+    },
+    holy:{
+      name:"Holy Spirit", title:"HOLY SPIRIT", subtitle:"Does he guide you? Answer honestly.",
+      quote:"He will guide you into all truth.", ref:"John 16:13",
+      file:"holy-spirit-paradox-the-ex-believer.png",
+      questions:{
+        q1:{n:1,text:"Is the Holy Spirit God?",options:[
+          {label:"YES",cls:"yes",next:"q2"},{label:"NO",cls:"no",next:"v1"}]},
+        q2:{n:2,text:"Does he guide believers into truth?",options:[
+          {label:"YES",cls:"yes",next:"q3"},{label:"NO",cls:"no",next:"v2"}]},
+        q3:{n:3,text:"Do believers who claim his guidance agree with each other?",options:[
+          {label:"YES",cls:"yes",next:"v3"},{label:"NO",cls:"no",next:"q4"}]},
+        q4:{n:4,text:"Can you tell his voice from your own thoughts?",options:[
+          {label:"YES",cls:"yes",next:"q5"},{label:"NO",cls:"no",next:"v4"}]},
+        q5:{n:5,text:"Has he ever told you something you could check and prove came from him?",options:[
+          {label:"YES",cls:"yes",next:"v5"},{label:"NO",cls:"no",next:"v6"}]}
+      },
+      verdicts:{
+        v1:"Then the Trinity falls. He is not God, so there are not three in one.",
+        v2:"Then the promise failed. A guide who does not guide cannot exist as described.",
+        v3:"Then why are there thousands of churches teaching opposite things, all claiming the same Spirit?",
+        v4:"Then you cannot know it was him. A voice you cannot tell from your own is just your own.",
+        v5:"Then show it. One checked proof would end the argument. There is none.",
+        v6:"Then there is no way to know he spoke at all. He cannot exist as described."
+      },
+      layout:{q1:[0,0],v1:[1,0],q2:[0,1],v2:[1,1],q3:[0,2],v3:[1,2],q4:[0,3],v4:[1,3],q5:[0,4],v5:[1,4],v6:[0,5]},
+      edges:{
+        "q1-v1":{route:"right"}, "q1-q2":{route:"down"},
+        "q2-v2":{route:"right"}, "q2-q3":{route:"down"},
+        "q3-v3":{route:"right"}, "q3-q4":{route:"down"},
+        "q4-v4":{route:"right"}, "q4-q5":{route:"down"},
+        "q5-v5":{route:"right"}, "q5-v6":{route:"down"}
+      }
+    },
+    messiah:{
+      name:"Jesus the Messiah", title:"JESUS THE MESSIAH", subtitle:"Did he do the job? Answer honestly.",
+      quote:"He shall gather the exiles of Israel.", ref:"Isaiah 11:12",
+      file:"jesus-the-messiah-paradox-the-ex-believer.png",
+      questions:{
+        q1:{n:1,text:"Was Jesus the Messiah promised in the Hebrew Bible?",options:[
+          {label:"YES",cls:"yes",next:"q2"},{label:"NO",cls:"no",next:"v1"}]},
+        q2:{n:2,text:"Did he restore Israel and gather the exiles?",options:[
+          {label:"YES",cls:"yes",next:"q3"},{label:"NO",cls:"no",next:"q4"}]},
+        q3:{n:3,text:"Is Israel restored, at peace, with the temple standing?",options:[
+          {label:"YES",cls:"yes",next:"v3"},{label:"NO",cls:"no",next:"v2"}]},
+        q4:{n:4,text:"Did he bring peace to the world?",options:[
+          {label:"YES",cls:"yes",next:"v4"},{label:"NO",cls:"no",next:"q5"}]},
+        q5:{n:5,text:"Will he finish the job when he returns?",options:[
+          {label:"YES",cls:"yes",next:"v6"},{label:"NO",cls:"no",next:"v5"}]}
+      },
+      verdicts:{
+        v1:"Then Christianity is built on a man who was not the Messiah.",
+        v2:"Then it did not happen. The temple fell in 70 CE and the people were scattered further.",
+        v3:"Then look outside. There is no such peace. The claim fails on its own words.",
+        v4:"Then look at the world. Wars never stopped. That is not the peace that was promised.",
+        v5:"Then the Messiah failed, and there is no second chance coming.",
+        v6:"Then the second coming was invented to cover the failure. A Messiah who still has to come back has not done the job."
+      },
+      layout:{q1:[0,0],v1:[1,0],q2:[0,1],q3:[1,1],q4:[0,2],v2:[1,2],q5:[0,3],v3:[1,3],v5:[0,4],v4:[1,4],v6:[1,5]},
+      edges:{
+        "q1-v1":{route:"right"}, "q1-q2":{route:"down"},
+        "q2-q3":{route:"right"}, "q2-q4":{route:"down"},
+        "q3-v2":{route:"down"},
+        "q3-v3":{route:"gutter",lane:398,fromSide:"L",toSide:"L",dyFrom:32,labelGap:1},
+        "q4-v4":{route:"gutter",lane:364,fromSide:"R",toSide:"L",labelGap:3},
+        "q4-q5":{route:"down"},
+        "q5-v5":{route:"down",dx:-40},
+        "q5-v6":{route:"gutter",lane:384,fromSide:"R",toSide:"L",labelGap:4}
+      }
+    },
+    angels:{
+      name:"Angels and Demons", title:"ANGELS AND DEMONS", subtitle:"Do they protect you? Answer honestly.",
+      quote:"He shall give his angels charge over thee.", ref:"Psalm 91:11",
+      file:"angels-and-demons-paradox-the-ex-believer.png",
+      questions:{
+        q1:{n:1,text:"Do angels protect people?",options:[
+          {label:"YES",cls:"yes",next:"q2"},{label:"NO",cls:"no",next:"v1"}]},
+        q2:{n:2,text:"Do protected believers still die in accidents and disasters?",options:[
+          {label:"YES",cls:"yes",next:"q3"},{label:"NO",cls:"no",next:"v2"}]},
+        q3:{n:3,text:"When they die, did the angels fail, or were they told not to help?",options:[
+          {label:"They failed",cls:"choice",next:"v3"},{label:"Told not to help",cls:"choice alt",next:"q4"}]},
+        q4:{n:4,text:"Do demons harm people today?",options:[
+          {label:"YES",cls:"yes",next:"q5"},{label:"NO",cls:"no",next:"v4"}]},
+        q5:{n:5,text:"Can God stop the demons?",options:[
+          {label:"He cannot",cls:"choice",next:"v5"},{label:"He will not",cls:"choice alt",next:"v6"}]}
+      },
+      verdicts:{
+        v1:"Then angels do nothing. A protector who never protects cannot exist as described.",
+        v2:"Then check the news. Believers die the same way as everyone else.",
+        v3:"Then angels are too weak to do the job they were given.",
+        v4:"Then demons do nothing either. Both armies exist only in stories.",
+        v5:"Then he is not almighty.",
+        v6:"Then he watches demons harm people and allows it. That is not love."
+      },
+      layout:{q1:[0,0],v1:[1,0],q2:[0,1],v2:[1,1],q3:[0,2],v3:[1,2],q4:[0,3],v4:[1,3],q5:[0,4],v5:[1,4],v6:[0,5]},
+      edges:{
+        "q1-v1":{route:"right"}, "q1-q2":{route:"down"},
+        "q2-v2":{route:"right"}, "q2-q3":{route:"down"},
+        "q3-v3":{route:"right"}, "q3-q4":{route:"down"},
+        "q4-v4":{route:"right"}, "q4-q5":{route:"down"},
+        "q5-v5":{route:"right"}, "q5-v6":{route:"down"}
+      }
+    }
+  };
+
+  /* ---------------- the 30 premium topics ---------------- */
+  function Y(next){ return {label:"YES",cls:"yes",next:next}; }
+  function N(next){ return {label:"NO",cls:"no",next:next}; }
+  function C(label,next,alt){ return {label:label,cls:"choice"+(alt?" alt":""),next:next}; }
+  function CONT(next){ return {label:"CONTINUE \u2192",cls:"choice",next:next}; }
+  function Q(text){ return {text:text,options:Array.prototype.slice.call(arguments,1)}; }
+  function P(name,title,questions,verdicts){
+    return {name:name,title:title,subtitle:"Answer honestly.",premium:true,
+      quote:questions.q1.text,ref:"First question",kicker:"Premium topic",
+      how:"That is the first question. Answer <b>YES</b> or <b>NO</b> &mdash; every answer leads to the next question, and every road ends in a verdict.",
+      questions:questions,verdicts:verdicts};
+  }
+  var PREMIUM_TOPICS={
+    "god":P("God","GOD",{
+      q1:Q("Is God all powerful?",Y("q2"),N("v1")),
+      q2:Q("Does he know everything that will happen?",Y("q3"),N("v2")),
+      q3:Q("Did he create people knowing they would suffer and burn?",Y("v3"),N("v4"))
+    },{
+      v1:"Then he is not God as described.",
+      v2:"Then he is not all knowing.",
+      v3:"Then he chose it before they were born. That is not love.",
+      v4:"Then he did not know, so he is not all knowing. Pick one."
+    }),
+    "god-good":P("Is God Good?","IS GOD GOOD?",{
+      q1:Q("Is God good?",Y("q2"),N("v1")),
+      q2:Q("Would a good god drown babies in a flood?",Y("v2"),N("q3")),
+      q3:Q("Did he order babies killed, 1 Samuel 15:3?",Y("v3"),N("v4"))
+    },{
+      v1:"Then stop calling him good.",
+      v2:"Then your good means nothing.",
+      v3:"Then he did what a good god would not do.",
+      v4:"Then the Bible is lying about him. Pick one."
+    }),
+    "god-love":P("God Is Love","GOD IS LOVE",{
+      q1:Q("Does God love everyone?",Y("q2"),N("v1")),
+      q2:Q("Does he send people he loves to burn forever?",Y("v2"),N("q3")),
+      q3:Q("Then is hell empty, or does hell not exist?",C("Hell is empty","v3"),C("Hell does not exist","v4",true))
+    },{
+      v1:"Then God is love is false.",
+      v2:"That is not love by any human meaning.",
+      v3:"Either way, the threat was never true.",
+      v4:"Either way, the threat was never true."
+    }),
+    "god-save":P("Can God Save Everyone?","CAN GOD SAVE EVERYONE?",{
+      q1:Q("Can God save everyone?",Y("q2"),N("v1")),
+      q2:Q("Will he save everyone?",Y("v2"),N("v3"))
+    },{
+      v1:"Then he is not all powerful.",
+      v2:"Then hell is empty and the warnings were lies.",
+      v3:"Then he can save them and chooses not to. He wants some to burn."
+    }),
+    "god-hide":P("Why Does God Hide?","WHY DOES GOD HIDE?",{
+      q1:Q("Does God want everyone to know him?",Y("q2"),N("v1")),
+      q2:Q("Could he show himself clearly to everyone?",C("He cannot","v2"),C("He will not","v3",true))
+    },{
+      v1:"Then he chooses who is lost.",
+      v2:"Then he is not all powerful.",
+      v3:"Then he hides and blames people for not finding him."
+    }),
+    "satan":P("Satan","SATAN",{
+      q1:Q("Did God create Satan?",Y("q2"),N("v1")),
+      q2:Q("Did he know Satan would rebel and ruin people?",Y("q3"),N("v2")),
+      q3:Q("Then he created the ruin knowingly. Can God destroy Satan now?",C("He cannot","v3"),C("He will not","v4",true))
+    },{
+      v1:"Then something exists that God did not create. He is not creator of all.",
+      v2:"Then he is not all knowing.",
+      v3:"Not almighty.",
+      v4:"He keeps his enemy working."
+    }),
+    "trinity":P("The Trinity","THE TRINITY",{
+      q1:Q("Is Jesus God?",Y("q2"),N("v1")),
+      q2:Q("Did Jesus pray to God?",Y("v2"),N("v3"))
+    },{
+      v1:"Then he is not God, and worshipping him is idolatry.",
+      v2:"Then God prayed to himself. Are you there, Dad? It is me, you.",
+      v3:"Then read the Gospels again. He prayed all night."
+    }),
+    "virgin-birth":P("Virgin Birth","VIRGIN BIRTH",{
+      q1:Q("Was Jesus born of a virgin?",Y("q2"),N("v1")),
+      q2:Q("Who checked? Mary was betrothed, not married.",CONT("q3")),
+      q3:Q("Did God ask her permission?",Y("v3"),N("v2"))
+    },{
+      v1:"Then a main doctrine falls.",
+      v2:"Then she was told, not asked. Announced, not agreed.",
+      v3:"Show the verse where he asked. There is none."
+    }),
+    "resurrection":P("Resurrection","RESURRECTION",{
+      q1:Q("Did Jesus rise from the dead?",Y("q2"),N("v1")),
+      q2:Q("Did anyone see it happen?",Y("v2"),N("q3")),
+      q3:Q("Then nobody saw the biggest event in history. Did he stay alive?",C("No, he left after 40 days","v3"),C("Yes, he stayed alive","v4",true))
+    },{
+      v1:"Then Christianity falls with him.",
+      v2:"Name one eyewitness who wrote it down. There is none.",
+      v3:"Then he came back only to leave again.",
+      v4:"Then where is he now?"
+    }),
+    "died-for-sins":P("Died for Your Sins","DIED FOR YOUR SINS",{
+      q1:Q("Can one man die for another man's sins?",Y("q2"),N("v1")),
+      q2:Q("Would a court accept an innocent volunteer for a murderer's sentence?",Y("v2"),N("q3")),
+      q3:Q("Then it is not justice, even by human standards. Did he stay dead?",C("No, 2.5 days","v3"),C("Yes, he stayed dead","v4",true))
+    },{
+      v1:"Ezekiel 18:20, each dies for his own sin.",
+      v2:"Then justice means nothing.",
+      v3:"That is a weekend, not a sacrifice.",
+      v4:"Then there was no resurrection either."
+    }),
+    "second-coming":P("Second Coming","SECOND COMING",{
+      q1:Q("Is Jesus coming back?",Y("q2"),N("v1")),
+      q2:Q("Did he say this generation would see it, Matthew 24:34?",Y("q3"),N("v2")),
+      q3:Q("That generation died 2,000 years ago. Is soon 2,000 years?",Y("v3"),N("v4"))
+    },{
+      v1:"Then the promise failed.",
+      v2:"Then read it again.",
+      v3:"Then soon means never.",
+      v4:"Then the promise is already overdue."
+    }),
+    "originals":P("The Originals","THE ORIGINALS",{
+      q1:Q("Do we have the original manuscripts of the Bible?",Y("v1"),N("q2")),
+      q2:Q("Then how do you know the copies say what the originals said?",CONT("q3")),
+      q3:Q("Do the copies all agree with each other?",Y("v3"),N("v2"))
+    },{
+      v1:"Show one. There is not one.",
+      v2:"Then men changed the words. Which copy is God's?",
+      v3:"Then explain why the copies differ in thousands of places."
+    }),
+    "contradictions":P("Contradictions","CONTRADICTIONS",{
+      q1:Q("Does the Bible contradict itself?",Y("v1"),N("q2")),
+      q2:Q("How did Judas die? Matthew 27 says he hanged himself. Acts 1 says he fell and burst open.",C("He hanged himself","v2"),C("He fell and burst open","v3",true))
+    },{
+      v1:"Then how can every word be true?",
+      v2:"Then the other account is wrong. Both cannot be the full story.",
+      v3:"Then the other account is wrong. Both cannot be the full story."
+    }),
+    "prophecy":P("Prophecy","PROPHECY",{
+      q1:Q("Do Bible prophecies always come true?",Y("q2"),N("v1")),
+      q2:Q("Ezekiel 26 said Tyre would never be rebuilt. Tyre stands today. Did that prophecy come true?",Y("v3"),N("v2"))
+    },{
+      v1:"Then Deuteronomy 18:22 says that prophet did not speak for God.",
+      v2:"Then it failed its own test.",
+      v3:"Then words mean nothing."
+    }),
+    "women":P("Women","WOMEN",{
+      q1:Q("Are women equal to men in the Bible?",Y("q2"),N("q3")),
+      q2:Q("Then why does 1 Timothy 2:12 say a woman must not teach or have authority over a man?",CONT("v1")),
+      q3:Q("Then a good and fair god made half of humans lower. Why worship him?",CONT("v2"))
+    },{
+      v1:"Equal cannot mean lower. Pick one.",
+      v2:"A god who made half of humans lower is not fair."
+    }),
+    "slavery":P("Slavery","SLAVERY",{
+      q1:Q("Does the Bible allow owning slaves?",Y("q2"),N("v1")),
+      q2:Q("Would a good god give rules for owning people instead of saying stop?",C("He could not stop it","v2"),C("He would not stop it","v3",true))
+    },{
+      v1:"Read Leviticus 25:44-46. Buy slaves from the nations around you. They are your property for life.",
+      v2:"Then he is not all powerful.",
+      v3:"Then he approved it."
+    }),
+    "chosen-people":P("Chosen People","CHOSEN PEOPLE",{
+      q1:Q("Did God choose one nation above all others?",Y("q2"),N("v1")),
+      q2:Q("What about everyone born outside that nation through no fault of their own?",CONT("q3")),
+      q3:Q("Does a fair god play favourites by birth?",Y("v2"),N("v3"))
+    },{
+      v1:"Then the Bible's chosen people claim is false.",
+      v2:"Then he is not fair.",
+      v3:"Then he did not choose one nation. Pick one."
+    }),
+    "hell":P("Hell","HELL",{
+      q1:Q("Does hell exist?",Y("q2"),N("v1")),
+      q2:Q("Did a loving god create a place of torture forever?",Y("v2"),N("q3")),
+      q3:Q("Then who created it, and why can God not close it?",C("He cannot close it","v3"),C("He will not close it","v4",true))
+    },{
+      v1:"Then the biggest threat in Christianity is empty.",
+      v2:"That is not love.",
+      v3:"Then he is not almighty.",
+      v4:"Then he keeps it open. That is not love."
+    }),
+    "heaven":P("Heaven","HEAVEN",{
+      q1:Q("Is heaven a real place you go to after death?",Y("q2"),N("v1")),
+      q2:Q("Will you remember the people you love who are not there?",Y("v2"),N("v3"))
+    },{
+      v1:"Then the promise is empty too.",
+      v2:"Then heaven has grief in it forever.",
+      v3:"Then the person in heaven is not really you."
+    }),
+    "soul":P("The Soul","THE SOUL",{
+      q1:Q("Do humans have a soul that lives after death?",Y("q2"),N("v1")),
+      q2:Q("When does the soul enter the body, and where is the proof?",CONT("q3")),
+      q3:Q("If the brain is damaged and the person changes, did the soul change too?",Y("v2"),N("v3"))
+    },{
+      v1:"Then nothing survives to be rewarded or punished.",
+      v2:"Then the soul changes with the brain. It is the brain.",
+      v3:"Then why does the person change when the brain is damaged?"
+    }),
+    "original-sin":P("Original Sin","ORIGINAL SIN",{
+      q1:Q("Are babies born guilty of Adam's sin?",Y("q2"),N("v1")),
+      q2:Q("Is it fair to punish a baby for what someone else did thousands of years ago?",Y("v2"),N("v3"))
+    },{
+      v1:"Then nobody needs saving from a sin they never did.",
+      v2:"Then fair means nothing.",
+      v3:"Then God is not fair."
+    }),
+    "judgment-day":P("Judgment Day","JUDGMENT DAY",{
+      q1:Q("Will God judge everyone one day?",Y("q2"),N("v1")),
+      q2:Q("Does he already know the verdict before the trial starts?",Y("v2"),N("v3"))
+    },{
+      v1:"Then the warnings were never true.",
+      v2:"Then the trial is theatre.",
+      v3:"Then he does not know everything."
+    }),
+    "creation":P("Creation","CREATION",{
+      q1:Q("Did God create everything in six days?",Y("q2"),N("v1")),
+      q2:Q("Plants on day three, the sun on day four, Genesis 1. How did plants live with no sun?",CONT("q3")),
+      q3:Q("Who was Cain afraid of, and where did his wife come from, if only one family existed?",CONT("v2"))
+    },{
+      v1:"Then Genesis is not literal truth.",
+      v2:"Genesis cannot be literal history. The story fails on its own words."
+    }),
+    "noah":P("Noah","NOAH",{
+      q1:Q("Did a flood cover the whole earth?",Y("q2"),N("v1")),
+      q2:Q("Would a good god drown babies and animals for the sins of adults?",Y("v2"),N("v3"))
+    },{
+      v1:"Then the story is a story, not history.",
+      v2:"Then good means nothing.",
+      v3:"Then he did not do what Genesis says he did."
+    }),
+    "exodus":P("Exodus","EXODUS",{
+      q1:Q("Did God free the slaves from Egypt with miracles?",Y("q2"),N("v1")),
+      q2:Q("Why did he harden Pharaoh's heart, Exodus 9:12, then punish Egypt for not letting them go?",CONT("q3")),
+      q3:Q("Why kill the firstborn children for Pharaoh's decision?",CONT("v2"))
+    },{
+      v1:"Then the founding story of Israel did not happen.",
+      v2:"He forced the refusal, then punished children for it. That is not justice."
+    }),
+    "miracles":P("Miracles","MIRACLES",{
+      q1:Q("Does God still do miracles today?",Y("q2"),N("v1")),
+      q2:Q("Why do miracles never regrow a lost leg, only heal things that can get better on their own?",CONT("q3")),
+      q3:Q("Why does every miracle need no cameras and no doctors checking?",CONT("v2"))
+    },{
+      v1:"Then he stopped, or he never did.",
+      v2:"A miracle that cannot be checked cannot be trusted."
+    }),
+    "free-will":P("Free Will","FREE WILL",{
+      q1:Q("Do humans have free will?",Y("q2"),N("v1")),
+      q2:Q("Does God already know every choice you will make?",Y("v2"),N("v3"))
+    },{
+      v1:"Then God punishes people for choices they never really made.",
+      v2:"Then you cannot choose otherwise. That is not free.",
+      v3:"Then he is not all knowing."
+    }),
+    "good-and-evil":P("Good and Evil","GOOD AND EVIL",{
+      q1:Q("Is God all powerful?",Y("q2"),N("v1")),
+      q2:Q("Is God all good?",Y("q3"),N("v2")),
+      q3:Q("Then why is there evil he could stop and does not?",C("He cannot stop it","v3"),C("He will not stop it","v4",true))
+    },{
+      v1:"Then he is not God as described.",
+      v2:"Then stop calling him good.",
+      v3:"Not all powerful.",
+      v4:"Not all good."
+    }),
+    "faith-or-evidence":P("Faith or Evidence","FAITH OR EVIDENCE",{
+      q1:Q("Should you believe without evidence?",Y("q2"),N("q3")),
+      q2:Q("Then why not believe every religion that asks the same?",CONT("v1")),
+      q3:Q("Then show the evidence for God that you would accept for anything else.",CONT("v2"))
+    },{
+      v1:"The same faith proves opposite religions. It proves nothing.",
+      v2:"There is no evidence you would accept for anything else."
+    }),
+    "suffering-children":P("Suffering Children","SUFFERING CHILDREN",{
+      q1:Q("Does God love every child?",Y("q2"),N("v1")),
+      q2:Q("Can he stop a child suffering right now?",C("He cannot","v2"),C("He will not","v3",true))
+    },{
+      v1:"Then God is love is false.",
+      v2:"Then he is not all powerful.",
+      v3:"Then he watches and does nothing. That is not love."
+    })
+  };
+  Object.keys(PREMIUM_TOPICS).forEach(function(k){ TOPICS[k]=PREMIUM_TOPICS[k]; });
+
+  var INK="#14142b", BLUE="#2545e8", YELLOW="#ffd23f", PAPER="#fff7e0",
+      RED="#e8382f", GREEN="#0a9d58", GREY="#b9b4a4", FAINT="#8f8a76";
+
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+  function wrap(text, maxChars){
+    var words=text.split(" "), lines=[], cur="";
+    words.forEach(function(w){
+      if(!cur){ cur=w; }
+      else if((cur+" "+w).length<=maxChars){ cur+=" "+w; }
+      else{ lines.push(cur); cur=w; }
+    });
+    if(cur) lines.push(cur);
+    return lines;
+  }
+
+  /* Number the questions by depth, and give topics without a hand-drawn
+     diagram (the premium ones) an automatic two-column layout: the main
+     chain runs down the left column, side answers sit on the right. */
+  function finalizeTopic(key,t){
+    if(!t.file) t.file=key+"-paradox-the-ex-believer.png";
+    var depth={q1:1}, parent={}, order=[];
+    (function walk(id,d){
+      order.push(id);
+      if(t.questions[id]){
+        if(!t.questions[id].n) t.questions[id].n=d;
+        t.questions[id].options.forEach(function(o){
+          if(!(o.next in depth)){ depth[o.next]=d+1; parent[o.next]=id; walk(o.next,d+1); }
+        });
+      }
+    })("q1",1);
+    t.maxQ=1;
+    Object.keys(t.questions).forEach(function(k){ t.maxQ=Math.max(t.maxQ,t.questions[k].n); });
+    if(t.layout) return;
+    function size(id){
+      if(!t.questions[id]) return 1;
+      return 1+t.questions[id].options.reduce(function(s,o){ return s+size(o.next); },0);
+    }
+    var spine=[], cur="q1";
+    while(cur && t.questions[cur]){
+      spine.push(cur);
+      var nexts=t.questions[cur].options.map(function(o){ return o.next; })
+        .filter(function(n){ return !!t.questions[n]; });
+      if(!nexts.length) break;
+      nexts.sort(function(a,b){ return size(b)-size(a); });
+      cur=nexts[0];
+    }
+    var layout={}, occupied={};
+    function place(id,col,row){ layout[id]=[col,row]; occupied[col+","+row]=id; }
+    spine.forEach(function(id,i){ place(id,0,i); });
+    order.forEach(function(id){
+      if(layout[id]) return;
+      var pl=layout[parent[id]], pc=pl[0], pr=pl[1], placed=false;
+      for(var r=pr;r<pr+40 && !placed;r++){
+        var cands = pc===0 ? (r===pr?[[1,r]]:[[0,r],[1,r]])
+                           : (r===pr?[]:[[1,r],[0,r]]);
+        for(var i=0;i<cands.length;i++){
+          if(!occupied[cands[i][0]+","+cands[i][1]]){
+            place(id,cands[i][0],cands[i][1]); placed=true; break;
+          }
+        }
+      }
+    });
+    t.layout=layout;
+    var maxRow=0;
+    Object.keys(layout).forEach(function(id){ maxRow=Math.max(maxRow,layout[id][1]); });
+    t.edges={};
+    var laneUse=[];
+    Object.keys(t.questions).forEach(function(qid){
+      var a=layout[qid];
+      t.questions[qid].options.forEach(function(o,idx){
+        var b=layout[o.next], spec;
+        if(a[1]===b[1] && a[0]===0 && b[0]===1){ spec={route:"right"}; }
+        else if(a[1]===b[1] && a[0]===1 && b[0]===0){ spec={route:"left"}; }
+        else if(a[0]===b[0] && b[1]===a[1]+1){ spec={route:"down"}; }
+        else{
+          var lanes=[358,374,390,404], lane=374;
+          for(var i=0;i<lanes.length;i++){
+            var free=true;
+            laneUse.forEach(function(u){
+              if(u.lane===lanes[i] &&
+                 Math.max(u.from,Math.min(a[1],b[1]))<=Math.min(u.to,Math.max(a[1],b[1]))) free=false;
+            });
+            if(free){ lane=lanes[i]; break; }
+          }
+          laneUse.push({lane:lane,from:Math.min(a[1],b[1]),to:Math.max(a[1],b[1])});
+          var gap=Math.round((a[1]+b[1])/2-0.5);
+          gap=Math.max(0,Math.min(gap,Math.max(0,maxRow-1)));
+          spec={route:"gutter",lane:lane,
+                fromSide:a[0]===0?"R":"L",toSide:b[0]===0?"R":"L",labelGap:gap,
+                dyFrom:t.questions[qid].options.length>1?(idx===0?-30:30):0};
+        }
+        t.edges[qid+"-"+o.next]=spec;
+      });
+    });
+  }
+  Object.keys(TOPICS).forEach(function(k){ finalizeTopic(k,TOPICS[k]); });
+
+  /* ---------------- diagram ----------------
+     Two columns on a 760-wide canvas. Left x15..345, right x415..745. */
+  function buildSVG(topic, pathNodes, pathEdges, verdictId){
+    var W=760, COLX=[15,415], BOXW=330, HEADER=172, GAP=64;
+    var nodes={}, rowH=[], rowY=[];
+    Object.keys(topic.layout).forEach(function(id){
+      var col=topic.layout[id][0], row=topic.layout[id][1];
+      var isV=id.charAt(0)==="v";
+      var text=isV ? topic.verdicts[id] : topic.questions[id].text;
+      var lines=wrap(text,24);
+      var h=68+lines.length*30;
+      nodes[id]={x:COLX[col],col:col,row:row,w:BOXW,h:h,lines:lines,isV:isV,
+                 tag:isV?"VERDICT":"Q"+topic.questions[id].n};
+      rowH[row]=Math.max(rowH[row]||0,h);
+    });
+    var y=HEADER+24;
+    rowH.forEach(function(h,r){ rowY[r]=y; y+=h+GAP; });
+    var lastBottom=rowY[rowH.length-1]+rowH[rowH.length-1];
+    Object.keys(nodes).forEach(function(id){
+      var n=nodes[id];
+      n.y=rowY[n.row]+(rowH[n.row]-n.h)/2;
+      n.cy=n.y+n.h/2;
+    });
+    function gapCenter(r){ return rowY[r]+rowH[r]+GAP/2; }
+
+    /* edge geometry + labels, derived from the tree so labels always match */
+    var edgeList=[];
+    Object.keys(topic.questions).forEach(function(qid){
+      topic.questions[qid].options.forEach(function(opt){
+        var id=qid+"-"+opt.next, spec=topic.edges[id];
+        var a=nodes[qid], b=nodes[opt.next], pts, labelAt;
+        if(spec.route==="right"){
+          pts=[[a.x+a.w,a.cy],[b.x-7,b.cy]];
+          labelAt=[380,(a.cy+b.cy)/2];
+        }else if(spec.route==="left"){
+          pts=[[a.x,a.cy],[b.x+b.w+7,b.cy]];
+          labelAt=[380,(a.cy+b.cy)/2];
+        }else if(spec.route==="down"){
+          var x=a.x+a.w/2+(spec.dx||0);
+          pts=[[x,a.y+a.h],[x,b.y-7]];
+          labelAt=[x,(a.y+a.h+b.y)/2];
+        }else{ /* gutter */
+          var sx=spec.fromSide==="L" ? a.x : a.x+a.w;
+          var tx=spec.toSide==="L" ? b.x-7 : b.x+b.w+7;
+          var y1=a.cy+(spec.dyFrom||0), y2=b.cy+(spec.dyTo||0);
+          pts=[[sx,y1],[spec.lane,y1],[spec.lane,y2],[tx,y2]];
+          labelAt=[spec.lane,gapCenter(spec.labelGap)];
+        }
+        edgeList.push({id:id,label:opt.label,pts:pts,labelAt:labelAt});
+      });
+    });
+
+    var bannerLines=wrap(topic.verdicts[verdictId],44);
+    var bannerY=lastBottom+44, bannerH=104+bannerLines.length*40;
+    var H=bannerY+bannerH+72;
+    var s=[];
+    s.push('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" font-family="Archivo, Arial, Helvetica, sans-serif">');
+    s.push('<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="'+PAPER+'"/>');
+    /* header */
+    s.push('<rect x="0" y="0" width="'+W+'" height="'+HEADER+'" fill="'+YELLOW+'"/>');
+    s.push('<text x="30" y="66" font-size="'+(topic.title.length>20?42:(topic.title.length>12?48:56))+'" font-weight="900" fill="'+INK+'" letter-spacing="1">'+esc(topic.title)+'</text>');
+    s.push('<text x="30" y="114" font-size="'+(topic.quote.length>38?22:26)+'" font-weight="800" fill="'+INK+'">&#8220;'+esc(topic.quote)+'&#8221;</text>');
+    s.push('<text x="30" y="148" font-size="19" font-weight="800" fill="'+BLUE+'" letter-spacing="3">'+esc(topic.ref.toUpperCase())+'</text>');
+
+    /* edges under boxes */
+    edgeList.forEach(function(e){
+      var on=pathEdges.indexOf(e.id)>=0;
+      var d="M"+e.pts.map(function(p){return p[0]+" "+p[1];}).join(" L");
+      var last=e.pts[e.pts.length-1], prev=e.pts[e.pts.length-2];
+      var ang=Math.atan2(last[1]-prev[1], last[0]-prev[0]);
+      var ah=on?17:13, spread=0.42;
+      var p1=[last[0]-ah*Math.cos(ang-spread), last[1]-ah*Math.sin(ang-spread)];
+      var p2=[last[0]-ah*Math.cos(ang+spread), last[1]-ah*Math.sin(ang+spread)];
+      s.push('<path d="'+d+'" fill="none" stroke="'+(on?BLUE:GREY)+'" stroke-width="'+(on?8:4)+'" stroke-linejoin="round" stroke-linecap="round"/>');
+      s.push('<polygon points="'+last[0]+','+last[1]+' '+p1[0].toFixed(1)+','+p1[1].toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)+'" fill="'+(on?BLUE:GREY)+'"/>');
+    });
+
+    /* boxes */
+    Object.keys(nodes).forEach(function(id){
+      var n=nodes[id], on=pathNodes.indexOf(id)>=0;
+      var fill = on ? (n.isV?RED:BLUE) : "#ffffff";
+      var textCol = on ? "#ffffff" : (n.isV?FAINT:INK);
+      var stroke = on ? INK : GREY;
+      s.push('<g>');
+      s.push('<rect x="'+(n.x+5)+'" y="'+(n.y+6)+'" width="'+n.w+'" height="'+n.h+'" rx="18" fill="'+(on?INK:"#e6e0cb")+'"/>');
+      s.push('<rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+n.h+'" rx="18" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(on?4:3)+'"/>');
+      var tagW = n.isV?104:52;
+      s.push('<rect x="'+(n.x+16)+'" y="'+(n.y+14)+'" width="'+tagW+'" height="30" rx="15" fill="'+(on?YELLOW:(n.isV?"#efe9d6":"#fff3c4"))+'" stroke="'+(on?INK:GREY)+'" stroke-width="2.5"/>');
+      s.push('<text x="'+(n.x+16+tagW/2)+'" y="'+(n.y+36)+'" text-anchor="middle" font-size="17" font-weight="900" letter-spacing="1.5" fill="'+(on?INK:FAINT)+'">'+n.tag+'</text>');
+      n.lines.forEach(function(line,i){
+        s.push('<text x="'+(n.x+18)+'" y="'+(n.y+80+i*30)+'" font-size="23" font-weight="800" fill="'+textCol+'">'+esc(line)+'</text>');
+      });
+      s.push('</g>');
+    });
+
+    /* answer pills on top */
+    edgeList.forEach(function(e){
+      var on=pathEdges.indexOf(e.id)>=0;
+      var w=e.label.length*11.5+26;
+      var fill = on ? (e.label==="NO"?RED:(e.label==="YES"?GREEN:BLUE)) : "#ffffff";
+      s.push('<g>');
+      s.push('<rect x="'+(e.labelAt[0]-w/2)+'" y="'+(e.labelAt[1]-19)+'" width="'+w+'" height="38" rx="19" fill="'+fill+'" stroke="'+(on?INK:GREY)+'" stroke-width="'+(on?3.5:2.5)+'"/>');
+      s.push('<text x="'+e.labelAt[0]+'" y="'+(e.labelAt[1]+7)+'" text-anchor="middle" font-size="19" font-weight="900" fill="'+(on?"#ffffff":FAINT)+'">'+esc(e.label)+'</text>');
+      s.push('</g>');
+    });
+
+    /* verdict banner */
+    s.push('<rect x="15" y="'+bannerY+'" width="730" height="'+bannerH+'" rx="20" fill="'+INK+'"/>');
+    s.push('<rect x="15" y="'+bannerY+'" width="730" height="'+bannerH+'" rx="20" fill="none" stroke="'+RED+'" stroke-width="5"/>');
+    s.push('<text x="380" y="'+(bannerY+52)+'" text-anchor="middle" font-size="24" font-weight="900" letter-spacing="6" fill="'+YELLOW+'">YOUR VERDICT</text>');
+    bannerLines.forEach(function(line,i){
+      s.push('<text x="380" y="'+(bannerY+104+i*40)+'" text-anchor="middle" font-size="28" font-weight="800" fill="#ffffff">'+esc(line)+'</text>');
+    });
+    s.push('<text x="380" y="'+(bannerY+bannerH+48)+'" text-anchor="middle" font-size="25" font-weight="900" letter-spacing="5" fill="'+INK+'">THE EX-BELIEVER</text>');
+    s.push('</svg>');
+    return s.join("");
+  }
+
+  /* ---------------- game state ---------------- */
+  var topic=TOPICS.prayer;
+  var history=[]; /* {q, label, edge, next} */
+  var currentSVG="";
+  var verdictReached=false;
+
+  var screens={ home:document.getElementById("screen-home"),
+                start:document.getElementById("screen-start"),
+                q:document.getElementById("screen-q"),
+                verdict:document.getElementById("screen-verdict") };
+  function show(name){
+    Object.keys(screens).forEach(function(k){ screens[k].classList.toggle("active", k===name); });
+    window.scrollTo(0,0);
+  }
+
+  function openTopic(id){
+    topic=TOPICS[id];
+    history=[];
+    screens.start.setAttribute("aria-label",topic.name);
+    var title=document.getElementById("start-title");
+    title.textContent=topic.title;
+    title.className="title";
+    document.getElementById("start-subtitle").textContent=topic.subtitle;
+    document.getElementById("start-kicker").textContent=topic.kicker||"Free topic";
+    document.getElementById("promise-q").textContent="\u201C"+topic.quote+"\u201D";
+    document.getElementById("promise-ref").textContent=topic.ref;
+    if(topic.how) document.getElementById("start-how").innerHTML=topic.how;
+    else document.getElementById("start-how").innerHTML=
+      "That is the promise. Now test it. A few questions, <b>YES</b> or <b>NO</b> &mdash; every answer leads to the next question, and every road ends in a verdict.";
+    document.getElementById("start-fineprint").textContent=
+      topic.maxQ+(topic.maxQ===1?" question":" questions")+" at most. No way out but through.";
+    show("start");
+  }
+
+  function renderTrail(){
+    var trail=document.getElementById("trail");
+    trail.innerHTML="";
+    history.forEach(function(h){
+      var chip=document.createElement("span");
+      chip.className="chip";
+      var cls=h.label==="YES"?"y":(h.label==="NO"?"n":"c");
+      chip.innerHTML="Q"+topic.questions[h.q].n+' <span class="'+cls+'">'+esc(h.label)+"</span>";
+      trail.appendChild(chip);
+    });
+  }
+
+  function ask(qid){
+    var q=topic.questions[qid];
+    renderTrail();
+    document.getElementById("qnum").textContent="Question "+q.n+" of "+topic.maxQ;
+    var qt=document.getElementById("qtext");
+    qt.textContent=q.text;
+    var box=document.getElementById("answers");
+    box.innerHTML="";
+    var stacked=q.options.some(function(o){ return o.cls.indexOf("choice")>=0; });
+    box.className="answers"+(stacked?" stack":"");
+    q.options.forEach(function(opt){
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="ans "+opt.cls;
+      b.textContent=opt.label;
+      b.addEventListener("click",function(){
+        history.push({q:qid,label:opt.label,edge:qid+"-"+opt.next,next:opt.next});
+        if(topic.questions[opt.next]){ ask(opt.next); }
+        else{ verdict(opt.next); }
+      });
+      box.appendChild(b);
+    });
+    document.getElementById("back-btn").style.visibility=history.length?"visible":"hidden";
+    show("q");
+    qt.focus({preventScroll:true});
+  }
+
+  function verdict(vid){
+    verdictReached=true;
+    var pathNodes=["q1"], pathEdges=[];
+    history.forEach(function(h){ pathEdges.push(h.edge); pathNodes.push(h.next); });
+    document.getElementById("verdict-text").textContent=topic.verdicts[vid];
+    currentSVG=buildSVG(topic,pathNodes,pathEdges,vid);
+    var diagram=document.getElementById("diagram");
+    diagram.innerHTML=currentSVG;
+    diagram.setAttribute("aria-label","Diagram of the full "+topic.name+" paradox: every question branching to its verdicts, with your own answer path highlighted.");
+    document.getElementById("dl-note").textContent="Save it. Post it. Let them find their own road.";
+    show("verdict");
+    document.getElementById("verdict-text").focus({preventScroll:true});
+  }
+
+  function goHome(){ history=[]; show("home"); }
+
+  document.querySelectorAll("[data-topic]").forEach(function(card){
+    card.addEventListener("click",function(){ openTopic(card.getAttribute("data-topic")); });
+  });
+  document.getElementById("start-btn").addEventListener("click",function(){ history=[]; ask("q1"); });
+  document.getElementById("again-btn").addEventListener("click",function(){ openTopic(topicKey()); });
+  document.getElementById("restart-btn").addEventListener("click",function(){ openTopic(topicKey()); });
+  document.getElementById("start-home-btn").addEventListener("click",goHome);
+  /* verdict "All Topics" shows the support pop-up first (wired below);
+     closing it continues to all topics. Play Again is untouched. */
+  function topicKey(){
+    var found="prayer";
+    Object.keys(TOPICS).forEach(function(k){ if(TOPICS[k]===topic) found=k; });
+    return found;
+  }
+
+  /* ---------------- premium groups, unlock + books ---------------- */
+  var BMAC_EXTRAS="https://www.buymeacoffee.com/theexbeliever/extras";
+  var BOOKS=[
+    "The Missing Man",
+    "The Wife of Jesus",
+    "Was Jesus Sinless?",
+    "God Does Not Exist",
+    "Satan: The Most Blamed Character in the Bible",
+    "A Silent Christmas the Church Invented",
+    "Divided They Fall",
+    "The Meaning of Life"
+  ];
+
+  var ICONS={
+    flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+    cross:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M7 8h10"/></svg>',
+    book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>',
+    moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+    sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+  };
+  var GROUPS=[
+    {name:"God and Satan",icon:"flame",topics:["god","god-good","god-love","god-save","god-hide","satan","trinity"]},
+    {name:"Jesus",icon:"cross",topics:["virgin-birth","resurrection","died-for-sins","second-coming"]},
+    {name:"The Bible",icon:"book",topics:["originals","contradictions","prophecy","women","slavery","chosen-people"]},
+    {name:"Afterlife and Sin",icon:"moon",topics:["hell","heaven","soul","original-sin","judgment-day"]},
+    {name:"Creation and Morals",icon:"sun",topics:["creation","noah","exodus","miracles","free-will","good-and-evil","faith-or-evidence","suffering-children"]}
+  ];
+
+  /* soft lock: one code, remembered in this browser */
+  var UNLOCK_KEY="texb-paradox-premium-unlocked";
+  var premiumUnlocked=false;
+  try{ premiumUnlocked=window.localStorage.getItem(UNLOCK_KEY)==="1"; }catch(e){}
+  var openGroup=0;
+  var pendingTopic=null;
+
+  var lockedBackdrop=document.getElementById("locked-backdrop");
+  function openLocked(key){
+    pendingTopic=key;
+    document.getElementById("locked-title").textContent=TOPICS[key].name;
+    document.getElementById("locked-tease").textContent="\u201C"+TOPICS[key].questions.q1.text+"\u201D";
+    document.getElementById("locked-code-input").value="";
+    document.getElementById("locked-code-error").textContent="";
+    lockedBackdrop.classList.add("open");
+    document.getElementById("locked-close").focus();
+  }
+  function closeLocked(){ lockedBackdrop.classList.remove("open"); }
+  document.getElementById("locked-close").addEventListener("click",closeLocked);
+  document.getElementById("locked-back").addEventListener("click",closeLocked);
+  lockedBackdrop.addEventListener("click",function(e){ if(e.target===lockedBackdrop) closeLocked(); });
+
+  function renderPremium(){
+    var wrap=document.getElementById("premium-groups");
+    wrap.innerHTML="";
+    GROUPS.forEach(function(g,gi){
+      var box=document.createElement("div");
+      box.className="group-box"+(gi===openGroup?" open":"");
+      var head=document.createElement("button");
+      head.type="button";
+      head.className="group-head";
+      head.setAttribute("aria-expanded",gi===openGroup?"true":"false");
+      head.innerHTML='<span class="group-icon">'+ICONS[g.icon]+'</span>'+
+        '<span class="group-meta"><span class="group-name">'+esc(g.name)+'</span>'+
+        '<span class="group-count">'+g.topics.length+' topics &middot; '+(premiumUnlocked?"unlocked":"locked")+'</span></span>'+
+        '<span class="group-chev" aria-hidden="true">&#9662;</span>';
+      head.addEventListener("click",function(){
+        openGroup=(openGroup===gi?-1:gi);
+        renderPremium();
+      });
+      box.appendChild(head);
+      var panel=document.createElement("div");
+      panel.className="group-panel";
+      var grid=document.createElement("div");
+      grid.className="topic-grid";
+      g.topics.forEach(function(key){
+        var t=TOPICS[key];
+        var card=document.createElement("button");
+        card.type="button";
+        card.className="topic-card";
+        card.setAttribute("aria-label",t.name+", premium topic"+(premiumUnlocked?"":", locked"));
+        card.innerHTML='<span class="badge">'+(premiumUnlocked?"Premium":'<span class="lock">&#128274;</span> Premium')+'</span>'+
+          '<span class="tname">'+esc(t.name)+'</span>'+
+          '<span class="tease">&ldquo;'+esc(t.questions.q1.text)+'&rdquo;</span>'+
+          '<span class="tgo">'+(premiumUnlocked?"Play now &rarr;":"Unlock &rarr;")+'</span>';
+        card.addEventListener("click",function(){
+          if(premiumUnlocked) openTopic(key);
+          else openLocked(key);
+        });
+        grid.appendChild(card);
+      });
+      panel.appendChild(grid);
+      box.appendChild(panel);
+      wrap.appendChild(box);
+    });
+    document.getElementById("unlock-head").textContent=
+      premiumUnlocked?"Premium unlocked \u2713":"Unlock all 30 premium topics";
+    document.getElementById("unlock-sub").textContent=
+      premiumUnlocked?"All 30 premium topics are open. Tap a group and play."
+                     :"One code unlocks them all. It works while the site is live.";
+    document.getElementById("unlock-buy").style.display=premiumUnlocked?"none":"";
+    document.getElementById("code-form").style.display=premiumUnlocked?"none":"";
+    if(premiumUnlocked) document.getElementById("code-error").textContent="";
+  }
+
+  /* Only the SHA-256 hash of the unlock code lives in this page,
+     never the code itself. */
+  var UNLOCK_HASH="6866a73fec1df2daf59cf70cfe4bb8d84a23571908e5bd9cfe54fc3066433c1f";
+  function sha256Hex(text){
+    return window.crypto.subtle.digest("SHA-256",new TextEncoder().encode(text))
+      .then(function(buf){
+        return Array.prototype.map.call(new Uint8Array(buf),function(b){
+          return ("0"+b.toString(16)).slice(-2);
+        }).join("");
+      });
+  }
+  function tryUnlock(raw,errorEl){
+    var code=(raw||"").trim().toUpperCase();
+    if(!code){ errorEl.textContent="Enter your unlock code first."; return Promise.resolve(false); }
+    if(!(window.crypto&&window.crypto.subtle)){
+      errorEl.textContent="Unlock is not available in this browser. Open the site in your normal browser and try again.";
+      return Promise.resolve(false);
+    }
+    return sha256Hex(code).then(function(hash){
+      if(hash!==UNLOCK_HASH){
+        errorEl.textContent="That code is not right. Check it and try again.";
+        return false;
+      }
+      premiumUnlocked=true;
+      try{ window.localStorage.setItem(UNLOCK_KEY,"1"); }catch(e){}
+      errorEl.textContent="";
+      renderPremium();
+      return true;
+    });
+  }
+  document.getElementById("code-form").addEventListener("submit",function(e){
+    e.preventDefault();
+    tryUnlock(document.getElementById("code-input").value,
+              document.getElementById("code-error"));
+  });
+  document.getElementById("locked-code-form").addEventListener("submit",function(e){
+    e.preventDefault();
+    tryUnlock(document.getElementById("locked-code-input").value,
+              document.getElementById("locked-code-error")).then(function(ok){
+      if(ok){
+        closeLocked();
+        if(pendingTopic) openTopic(pendingTopic);
+        pendingTopic=null;
+      }
+    });
+  });
+  renderPremium();
+
+  var bookGrid=document.getElementById("book-grid");
+  BOOKS.forEach(function(title){
+    var card=document.createElement("div");
+    card.className="book-card";
+    card.innerHTML='<span class="bname">'+esc(title)+'</span>'+
+      '<a class="book-btn" href="'+BMAC_EXTRAS+'" target="_blank" rel="noopener">Get the book</a>';
+    bookGrid.appendChild(card);
+  });
+
+  /* ---------------- support pop-up: verdict screen only ----------------
+     Shown on Done, after download, and on "All Topics" from a verdict.
+     When opened from All Topics, closing it (X, backdrop, Escape, or the
+     continue button) carries on to all topics. Play Again never shows it. */
+  var supportBackdrop=document.getElementById("support-backdrop");
+  var supportNext=null; /* "home" when All Topics is waiting behind the pop-up */
+  function openSupport(next){
+    if(!verdictReached) return false;
+    if(!screens.verdict.classList.contains("active")) return false;
+    supportNext=(next==="home") ? "home" : null;
+    document.getElementById("support-play").textContent=
+      supportNext==="home" ? "Close and continue to All Topics" : "Play another topic";
+    supportBackdrop.classList.add("open");
+    document.getElementById("support-close").focus();
+    return true;
+  }
+  function closeSupport(){
+    var wasOpen=supportBackdrop.classList.contains("open");
+    supportBackdrop.classList.remove("open");
+    var next=supportNext;
+    supportNext=null;
+    if(wasOpen && next==="home") goHome();
+  }
+  document.getElementById("support-close").addEventListener("click",closeSupport);
+  supportBackdrop.addEventListener("click",function(e){ if(e.target===supportBackdrop) closeSupport(); });
+  document.getElementById("done-btn").addEventListener("click",function(){ openSupport(); });
+  document.getElementById("verdict-topics-btn").addEventListener("click",function(){
+    if(!openSupport("home")) goHome();
+  });
+  document.getElementById("support-play").addEventListener("click",function(){ closeSupport(); goHome(); });
+  document.getElementById("support-books").addEventListener("click",function(){
+    closeSupport(); goHome();
+    var books=document.getElementById("books");
+    if(books) books.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"){ closeSupport(); closeLocked(); closePicture(); }
+  });
+  document.getElementById("back-btn").addEventListener("click",function(){
+    var last=history.pop();
+    if(last) ask(last.q);
+  });
+
+  /* ---------------- download PNG ----------------
+     Do NOT fire a hidden <a download> click: app frames and many phone
+     browsers silently block it, which is why "Download Picture" looked
+     dead. Instead build the PNG and show it in a pop-up with a real,
+     tappable save link, a press-and-hold-able image, and (where the
+     phone supports it) the system save/share sheet for the file. */
+  var pictureBackdrop=document.getElementById("picture-backdrop");
+  var pictureURL=null;   /* blob URL of the current PNG, kept alive while shown */
+  var pictureFile=null;  /* File for the system save/share sheet */
+  var pictureShown=false;
+
+  function closePicture(){
+    if(!pictureBackdrop.classList.contains("open")) return;
+    pictureBackdrop.classList.remove("open");
+    if(pictureShown){
+      pictureShown=false;
+      /* support pop-up comes after the picture, never on top of it */
+      setTimeout(function(){ openSupport(); },350);
+    }
+  }
+  document.getElementById("picture-close").addEventListener("click",closePicture);
+  document.getElementById("picture-done").addEventListener("click",closePicture);
+  pictureBackdrop.addEventListener("click",function(e){ if(e.target===pictureBackdrop) closePicture(); });
+  document.getElementById("dl-share-btn").addEventListener("click",function(){
+    if(!pictureFile || !navigator.share) return;
+    navigator.share({files:[pictureFile],title:topic.name+" paradox"})
+      .catch(function(){ /* user closed the sheet: nothing to do */ });
+  });
+
+  document.getElementById("download-btn").addEventListener("click",function(){
+    var note=document.getElementById("dl-note");
+    var btn=document.getElementById("download-btn");
+    if(!currentSVG) return;
+    var scale=2;
+    var m=currentSVG.match(/width="(\d+)" height="(\d+)"/);
+    if(!m){ note.textContent="Could not make the picture here \u2014 take a screenshot of the diagram instead."; return; }
+    var w=+m[1], h=+m[2];
+    var label=btn.innerHTML;
+    btn.disabled=true;
+    btn.textContent="MAKING PICTURE\u2026";
+    function done(){ btn.disabled=false; btn.innerHTML=label; }
+    function fail(){
+      done();
+      note.textContent="Could not make the picture here \u2014 take a screenshot of the diagram instead.";
+    }
+    function showPicture(blob){
+      done();
+      if(pictureURL) URL.revokeObjectURL(pictureURL);
+      pictureURL=URL.createObjectURL(blob);
+      pictureFile=null;
+      try{ pictureFile=new File([blob],topic.file,{type:"image/png"}); }catch(e){}
+      var imgEl=document.getElementById("dl-img");
+      imgEl.src=pictureURL;
+      var saveBtn=document.getElementById("dl-save-btn");
+      saveBtn.href=pictureURL;
+      saveBtn.setAttribute("download",topic.file);
+      var shareBtn=document.getElementById("dl-share-btn");
+      var canShare=false;
+      try{ canShare=!!(pictureFile && navigator.canShare && navigator.canShare({files:[pictureFile]})); }catch(e){}
+      shareBtn.style.display=canShare?"":"none";
+      pictureShown=true;
+      pictureBackdrop.classList.add("open");
+      pictureBackdrop.scrollTop=0;
+      document.getElementById("picture-close").focus();
+      note.textContent="Your picture is ready \u2014 save it from the pop-up.";
+    }
+    var img=new Image();
+    var url=URL.createObjectURL(new Blob([currentSVG],{type:"image/svg+xml;charset=utf-8"}));
+    img.onload=function(){
+      try{
+        var canvas=document.createElement("canvas");
+        canvas.width=w*scale; canvas.height=h*scale;
+        var ctx=canvas.getContext("2d");
+        ctx.fillStyle=PAPER; ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        URL.revokeObjectURL(url);
+        if(canvas.toBlob){
+          canvas.toBlob(function(blob){
+            if(blob){ showPicture(blob); return; }
+            /* last resort: data URL turned back into a blob */
+            try{
+              var bin=atob(canvas.toDataURL("image/png").split(",")[1]);
+              var bytes=new Uint8Array(bin.length);
+              for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+              showPicture(new Blob([bytes],{type:"image/png"}));
+            }catch(e){ fail(); }
+          },"image/png");
+        }else{ fail(); }
+      }catch(err){ fail(); }
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); fail(); };
+    img.src=url;
+  });
+})();
+</script>
+</body>
+</html>
